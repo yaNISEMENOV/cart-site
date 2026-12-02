@@ -97,7 +97,8 @@ body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",syst
 .qr{display:flex;align-items:center;gap:14px}
 .qr img{position:relative;z-index:5;width:84px;height:84px;flex:none;border-radius:10px;background:#fff;padding:6px;image-rendering:pixelated}
 .qr b{display:block;font:700 17px "Golos Text"}
-.qr span{display:block;font-size:13px;margin:1px 0 7px}
+.qr span{display:block;font-size:13px;margin:1px 0 7px;overflow-wrap:anywhere}
+.qr>div{min-width:0}
 .open{position:relative;z-index:5;display:inline-block;padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 13px "Golos Text";text-decoration:none}
 .phone{position:relative;z-index:5;display:block;margin-top:14px;padding-top:12px;border-top:2px solid rgba(251,250,245,.35);color:var(--paper);text-decoration:none}
 .phone b{display:block;font:400 clamp(20px,6.4vw,25px)/1 "Dela Gothic One";white-space:nowrap}
