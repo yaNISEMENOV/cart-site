@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NISEMENOV</title>
+<meta name="description" content="NISEMENOV — open-format диджей, резидент московских ресто-клубов и баров.">
+<meta name="theme-color" content="#17141f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NISEMENOV">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NISEMENOV — open-format диджей">
+<meta property="og:description" content="Резидент московских ресто-клубов и баров.">
+<meta property="og:url" content="https://yanisemenov.github.io/cart-site/">
+<meta property="og:image" content="https://yanisemenov.github.io/cart-site/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#17141f;      /* фон (как на nisemenov.art) */
+  --ink:#17141f;     /* тёмные детали */
+  --pass:#c4206e;    /* пропуск — малиновый с сайта */
+  --paper:#fbfaf5;   /* светлый текст и шнурок */
+  --muted:#a59cb8;
+  --tx:0; --ty:0;    /* наклон от -1 до 1 */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.app{position:relative;max-width:430px;min-height:100svh;margin:0 auto;padding:0 22px calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+
+/* ---------- шнурок ---------- */
+.strap{width:56px;height:clamp(70px,13svh,120px);background:var(--paper);color:var(--bg);font:400 11px/1 "Dela Gothic One";writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;letter-spacing:.2em;overflow:hidden;white-space:nowrap;flex:none}
+.clip{width:40px;height:26px;border-radius:6px;background:linear-gradient(#d6d6d6,#8a8a8a);margin-top:-4px;position:relative;z-index:3;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+
+/* ---------- пропуск: три слоя ----------
+   .hang    — висит на шнурке и качается после переворота
+   .tilt    — небольшой 3D-наклон за телефоном
+   .flipper — переворот лицо / оборот              */
+.scene{width:100%;perspective:1100px;margin-top:-10px}
+.hang{transform-origin:50% 0;transform:none;transform-style:preserve-3d}
+.hang.swing{animation:swing 1.3s cubic-bezier(.3,.7,.3,1)}
+@keyframes swing{0%{transform:rotate(0)}25%{transform:rotate(4deg)}50%{transform:rotate(-3deg)}75%{transform:rotate(1.2deg)}100%{transform:rotate(0)}}
+.tilt{transform-style:preserve-3d;transform:rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -7deg))}
+.flipper{position:relative;display:grid;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.25,1.4,.4,1);cursor:pointer;outline:none}
+.flipper.back-on{transform:rotateY(180deg)}
+.flipper:focus-visible .face{outline:3px solid var(--paper);outline-offset:4px}
+.face{position:relative;background:var(--pass);color:var(--paper);border-radius:22px;padding:20px 20px 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  box-shadow:0 22px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.face{grid-area:1/1;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg)}
+.front .stub{margin-top:auto}
+
+/* ---------- голографическая плёнка ---------- */
+.holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;mix-blend-mode:overlay;
+  opacity:calc(.07 + (var(--tx) * var(--tx) + var(--ty) * var(--ty)) * .13);
+  background:
+    linear-gradient(115deg,transparent 35%,rgba(255,255,255,.4) 48%,rgba(255,255,255,.08) 54%,transparent 64%),
+    linear-gradient(115deg,transparent 0%,#ff4fd8 18%,#7b6cff 30%,#2ee6ff 42%,#5dff9c 54%,#ffe45e 66%,#ff4fd8 78%,transparent 100%);
+  background-size:300% 100%,300% 100%;
+  background-position:calc(50% + var(--tx) * 50%) 0,calc(50% - var(--tx) * 50% - var(--ty) * 20%) 0}
+.sparkle{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;mix-blend-mode:soft-light;opacity:calc(.05 + var(--tx) * var(--tx) * .07);
+  background-image:radial-gradient(rgba(255,255,255,.9) .8px,transparent 1.3px);background-size:7px 7px;
+  background-position:calc(var(--tx) * 6px) calc(var(--ty) * 6px)}
+
+/* ---------- лицевая сторона ---------- */
+.hole{width:56px;height:10px;border-radius:6px;background:var(--bg);margin:0 auto 16px;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.row{display:flex;justify-content:space-between;font:700 12px "Golos Text"}
+.photo{height:clamp(170px,30svh,250px);border-radius:14px;margin:12px 0 14px;background:#000 url(img/photo.jpg) center/contain no-repeat}
+@font-face{font-family:"Urban Calligraphy";src:url(fonts/urban-calligraphy.ttf) format("truetype");font-display:swap}
+.name{font:400 50px/1 "Urban Calligraphy",cursive;margin:0;transform:scaleX(1.3);transform-origin:left center;white-space:nowrap}
+.sub.count{margin-top:-6px;max-width:none}
+.sub.count b{font:400 18px "Dela Gothic One";margin-right:4px}
+.front-tel{position:relative;z-index:5;display:inline-block;margin:0 0 18px;color:var(--paper);font:400 22px/1 "Dela Gothic One";text-decoration:none;border-bottom:2px solid rgba(251,250,245,.5);padding-bottom:3px}
+.lead{font:700 17px/1.3 "Golos Text";margin:12px 0 6px;max-width:26ch}
+.sub{font-size:15px;line-height:1.4;margin:0 0 12px;max-width:28ch}
+.stub{display:flex;justify-content:space-between;align-items:center;margin:0 -20px;padding:16px 20px;border-top:3px dashed rgba(251,250,245,.5);font:700 14px "Golos Text"}
+.barcode{width:110px;height:34px;background:repeating-linear-gradient(90deg,var(--paper) 0 2px,transparent 2px 4px,var(--paper) 4px 7px,transparent 7px 9px)}
+
+/* ---------- оборот: QR-коды ---------- */
+.back h2{font:400 30px/.95 "Dela Gothic One";margin:4px 0 6px}
+.back .hint{font-size:14px;margin:0 0 16px}
+.qrs{display:flex;flex-direction:column;gap:10px;flex:1}
+.qr{display:flex;align-items:center;gap:14px}
+.qr img{position:relative;z-index:5;width:84px;height:84px;flex:none;border-radius:10px;background:#fff;padding:6px;image-rendering:pixelated}
+.qr b{display:block;font:700 17px "Golos Text"}
+.qr span{display:block;font-size:13px;margin:1px 0 7px}
+.open{position:relative;z-index:5;display:inline-block;padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 13px "Golos Text";text-decoration:none}
+.phone{position:relative;z-index:5;display:block;margin-top:14px;padding-top:12px;border-top:2px solid rgba(251,250,245,.35);color:var(--paper);text-decoration:none}
+.phone b{display:block;font:400 clamp(20px,6.4vw,25px)/1 "Dela Gothic One";white-space:nowrap}
+.phone span{display:block;font-size:13px;margin-top:4px}
+.back .stub{margin-top:14px}
+
+.tap-hint{margin:18px 0 0;font-size:14px;color:var(--muted);text-align:center;min-height:1.5em}
+
+/* ---------- цифры ---------- */
+.facts{display:flex;justify-content:space-around;width:100%;margin-top:22px;text-align:center}
+.facts b{display:block;font:400 26px "Dela Gothic One"}
+.facts span{font-size:13px;color:var(--muted)}
+.legal{margin:26px 0 0;font-size:11px;line-height:1.4;color:var(--muted);text-align:center;max-width:36ch}
+
+
+@media (prefers-reduced-motion:reduce){
+  .flipper{transition:transform .01s}
+  .hang.swing{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="strap" aria-hidden="true">NISEMENOV · NISEMENOV · NISEMENOV</div>
+  <div class="clip" aria-hidden="true"></div>
+
+  <div class="scene">
+    <div class="hang" id="hang">
+      <div class="tilt">
+        <div class="flipper" id="flipper" role="button" tabindex="0" aria-pressed="false" aria-label="Перевернуть пропуск: QR-коды соцсетей">
+
+          <!-- лицо -->
+          <div class="face front">
+            <div class="hole"></div>
+            <div class="row"><span>Open-format</span><span>Москва</span></div>
+            <div class="photo" role="img" aria-label="NISEMENOV"></div>
+            <p class="name">NiSEMENOV</p>
+            <p class="lead">Настроение всегда со мной.</p>
+            <p class="sub">Резидент московских ресто-клубов и баров.</p>
+            <p class="sub count"><b>300+</b> ивентов разного масштаба</p>
+            <a class="front-tel open-tel" href="tel:+79296835929">+7 929 683-59-29</a>
+            <div class="stub"><span>Пропуск за пульт</span><span class="barcode"></span></div>
+            <div class="holo"></div><div class="sparkle"></div>
+          </div>
+
+          <!-- оборот -->
+          <div class="face back" aria-hidden="true">
+            <div class="hole"></div>
+            <h2>На связи</h2>
+            <p class="hint">Наведи камеру на код или нажми «Открыть».</p>
+            <div class="qrs">
+              <div class="qr"><img src="img/qr-telegram.png" alt="QR-код Telegram"><div><b>Telegram</b><span>@NISEMENOV_HIKZ</span><a class="open" href="https://t.me/NISEMENOV_HIKZ" target="_blank" rel="noopener">Открыть</a></div></div>
+              <div class="qr"><img src="img/qr-channel.png" alt="QR-код Telegram-канала"><div><b>Канал</b><span>@NISEMENOV_HIKZ_ART</span><a class="open" href="https://t.me/NISEMENOV_HIKZ_ART" target="_blank" rel="noopener">Открыть</a></div></div>
+              <div class="qr"><img src="img/qr-instagram.png" alt="QR-код Instagram"><div><b>Instagram*</b><span>@nisemenov_</span><a class="open" href="https://www.instagram.com/nisemenov_/" target="_blank" rel="noopener">Открыть</a></div></div>
+              <div class="qr"><img src="img/qr-site.png" alt="QR-код сайта"><div><b>Сайт</b><span>nisemenov.art</span><a class="open" href="https://nisemenov.art" target="_blank" rel="noopener">Открыть</a></div></div>
+            </div>
+            <a class="phone open-tel" href="tel:+79296835929"><b>+7 929 683-59-29</b><span>Нажми, чтобы позвонить</span></a>
+            <div class="stub"><span>Нажми, чтобы вернуть</span><span class="barcode"></span></div>
+            <div class="holo"></div><div class="sparkle"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tap-hint" id="tapHint">Нажми на пропуск, чтобы перевернуть</p>
+
+  <div class="facts">
+    <div><b>300+</b><span>мероприятий</span></div>
+    <div><b>9</b><span>резиденций</span></div>
+    <div><b>15</b><span>жанров</span></div>
+  </div>
+  <p class="legal">*Instagram принадлежит компании Meta Platforms Inc., деятельность которой признана экстремистской и запрещена в России.</p>
+</div>
+
+
+<script>
+const root = document.documentElement;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
+
+if (tg){
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#17141f"); tg.setBackgroundColor("#17141f"); } catch(e){}
+}
+
+/* ---------- переворот ---------- */
+const flipper = document.getElementById("flipper"), hang = document.getElementById("hang");
+const front = flipper.querySelector(".front"), back = flipper.querySelector(".back");
+const hint = document.getElementById("tapHint");
+let flipped = false;
+function flip(){
+  flipped = !flipped;
+  flipper.classList.toggle("back-on", flipped);
+  flipper.setAttribute("aria-pressed", flipped);
+  front.setAttribute("aria-hidden", flipped); back.setAttribute("aria-hidden", !flipped);
+  hang.classList.remove("swing"); void hang.offsetWidth; hang.classList.add("swing");
+  hint.textContent = flipped ? "Нажми ещё раз, чтобы вернуть" : "Нажми на пропуск, чтобы перевернуть";
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  startMotion();
+}
+flipper.addEventListener("click", e => { if (e.target.closest(".open, .open-tel")) return; flip(); });
+flipper.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } });
+
+/* ---------- переливание от наклона ---------- */
+let tx = 0, ty = 0, gx = 0, gy = 0, baseBeta = null, baseGamma = null, motionStarted = false;
+const clamp = v => Math.max(-1, Math.min(1, v));
+function fromAngles(gamma, beta){
+  // запоминаем, как человек держит телефон, и медленно подстраиваемся,
+  // чтобы карточка в покое всегда висела ровно по центру
+  if (baseBeta === null){ baseBeta = beta; baseGamma = gamma; }
+  baseBeta += (beta - baseBeta) * .02;
+  baseGamma += (gamma - baseGamma) * .02;
+  gx = clamp((gamma - baseGamma) / 30);
+  gy = clamp((beta - baseBeta) / 30);
+}
+
+function startMotion(){
+  if (motionStarted || reduce) return;
+  // 1) внутри Telegram — его собственный датчик, без запроса разрешения
+  if (tg && tg.DeviceOrientation && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")){
+    motionStarted = true;
+    tg.DeviceOrientation.start({refresh_rate: 30});
+    tg.onEvent("deviceOrientationChanged", () => {
+      const d = tg.DeviceOrientation;  // радианы
+      fromAngles(d.gamma * 180 / Math.PI, d.beta * 180 / Math.PI);
+    });
+    return;
+  }
+  // 2) обычный браузер; iPhone спрашивает разрешение после нажатия
+  const listen = () => { motionStarted = true; addEventListener("deviceorientation", e => { if (e.gamma != null) fromAngles(e.gamma, e.beta); }); };
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+    DeviceOrientationEvent.requestPermission().then(s => { if (s === "granted") listen(); }).catch(() => {});
+  } else if ("DeviceOrientationEvent" in window){
+    listen();
+  }
+}
+startMotion();   // на Android и в Telegram стартует сразу
+addEventListener("pointerdown", startMotion, {once:true});   // iPhone: разрешение по первому касанию
+
+// 3) компьютер: переливание за мышкой
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  gx = clamp((e.clientX / innerWidth - .5) * 2);
+  gy = clamp((e.clientY / innerHeight - .5) * 2);
+});
+
+(function loop(){
+  tx += (gx - tx) * .12; ty += (gy - ty) * .12;
+  root.style.setProperty("--tx", tx.toFixed(3));
+  root.style.setProperty("--ty", ty.toFixed(3));
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
