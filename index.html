@@ -62,7 +62,7 @@ body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",syst
 /* iPhone Safari пропускает сквозь карточку элементы с z-index — прячем неактивную сторону целиком на середине переворота */
 .face{transition:visibility 0s .15s}
 .flipper.back-on .front,.flipper:not(.back-on) .back{visibility:hidden;pointer-events:none}
-.scene{cursor:pointer;-webkit-user-select:none;user-select:none}
+.scene{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .front .stub{margin-top:auto}
 
 /* ---------- голографическая плёнка ---------- */
@@ -166,7 +166,7 @@ body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",syst
     </div>
   </div>
 
-  <p class="tap-hint" id="tapHint">Нажми на пропуск, чтобы перевернуть</p>
+  <p class="tap-hint" id="tapHint">Нажми или смахни пропуск, чтобы перевернуть</p>
 
   <div class="facts">
     <div><b>300+</b><span>мероприятий</span></div>
@@ -198,13 +198,29 @@ function flip(){
   flipper.setAttribute("aria-pressed", flipped);
   front.setAttribute("aria-hidden", flipped); back.setAttribute("aria-hidden", !flipped);
   hang.classList.remove("swing"); void hang.offsetWidth; hang.classList.add("swing");
-  hint.textContent = flipped ? "Нажми ещё раз, чтобы вернуть" : "Нажми на пропуск, чтобы перевернуть";
+  hint.textContent = flipped ? "Нажми ещё раз, чтобы вернуть" : "Нажми или смахни пропуск, чтобы перевернуть";
   if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
   startMotion();
 }
 // Нажатие ловим на плоском контейнере вокруг карточки: iPhone плохо попадает
 // по повёрнутым в 3D элементам, и карточка переворачивалась не везде.
-document.querySelector(".scene").addEventListener("click", e => {
+const scene = document.querySelector(".scene");
+
+/* свайп влево или вправо — тоже переворот */
+let sx = null, sy = 0, swiped = false;
+scene.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
+scene.addEventListener("pointercancel", () => { sx = null; });
+scene.addEventListener("pointerup", e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5){
+    swiped = true; setTimeout(() => swiped = false, 400);   // не даём следом сработать нажатию
+    flip();
+  }
+});
+
+scene.addEventListener("click", e => {
+  if (swiped){ e.preventDefault(); swiped = false; return; }
   const link = e.target.closest("a");
   if (link && link.closest(".face") === (flipped ? back : front)) return;  // ссылка на видимой стороне — открываем её
   if (link) e.preventDefault();                                            // ссылка со скрытой стороны — не открываем
