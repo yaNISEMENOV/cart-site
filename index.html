@@ -61,7 +61,8 @@ body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",syst
 .face.back{transform:rotateY(180deg)}
 /* iPhone Safari пропускает сквозь карточку элементы с z-index — прячем неактивную сторону целиком на середине переворота */
 .face{transition:visibility 0s .15s}
-.flipper.back-on .front,.flipper:not(.back-on) .back{visibility:hidden}
+.flipper.back-on .front,.flipper:not(.back-on) .back{visibility:hidden;pointer-events:none}
+.scene{cursor:pointer;-webkit-user-select:none;user-select:none}
 .front .stub{margin-top:auto}
 
 /* ---------- голографическая плёнка ---------- */
@@ -201,7 +202,14 @@ function flip(){
   if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
   startMotion();
 }
-flipper.addEventListener("click", e => { if (e.target.closest(".open, .open-tel")) return; flip(); });
+// Нажатие ловим на плоском контейнере вокруг карточки: iPhone плохо попадает
+// по повёрнутым в 3D элементам, и карточка переворачивалась не везде.
+document.querySelector(".scene").addEventListener("click", e => {
+  const link = e.target.closest("a");
+  if (link && link.closest(".face") === (flipped ? back : front)) return;  // ссылка на видимой стороне — открываем её
+  if (link) e.preventDefault();                                            // ссылка со скрытой стороны — не открываем
+  flip();
+});
 flipper.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } });
 
 /* ---------- переливание от наклона ---------- */
