@@ -59,6 +59,9 @@ body{background:var(--bg);color:var(--paper);font:400 16px/1.5 "Golos Text",syst
   box-shadow:0 22px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}
 .face{grid-area:1/1;display:flex;flex-direction:column}
 .face.back{transform:rotateY(180deg)}
+/* iPhone Safari пропускает сквозь карточку элементы с z-index — прячем неактивную сторону целиком на середине переворота */
+.face{transition:visibility 0s .15s}
+.flipper.back-on .front,.flipper:not(.back-on) .back{visibility:hidden}
 .front .stub{margin-top:auto}
 
 /* ---------- голографическая плёнка ---------- */
